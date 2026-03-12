@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    
+    <record id="view_picking_form_inherit_tpb_bc20" model="ir.ui.view">
+        <field name="name">stock.picking.form.inherit.tpb.bc20</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="id_tpb_base.view_picking_form_inherit_tpb_base"/>
+        <field name="arch" type="xml">
+            
+            <xpath expr="//group[@name='group_bc_ref']" position="inside">
+                <field name="tpb_bc20_id" attrs="{'invisible': [('tpb_bc20_id', '=', False)]}"/>
+            </xpath>
+            
+        </field>
+    </record>
+
+</odoo>

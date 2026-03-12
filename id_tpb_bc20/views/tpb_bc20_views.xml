@@ -1,0 +1,253 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_tpb_bc20_tree" model="ir.ui.view">
+        <field name="name">tpb.bc20.tree</field>
+        <field name="model">tpb.bc20</field>
+        <field name="arch" type="xml">
+            <tree decoration-info="state == 'draft'" decoration-success="state == 'done'" decoration-danger="state == 'reject'" sample="1">
+                <field name="nomor_aju" decoration-bf="1"/>
+                <field name="nomor_bc" optional="show"/>
+                <field name="tanggal_bc" optional="show"/>
+                <field name="cif" sum="Total CIF"/>
+                <field name="state" widget="badge" decoration-info="state == 'sent'" decoration-success="state == 'done'"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_tpb_bc20_form" model="ir.ui.view">
+        <field name="name">tpb.bc20.form</field>
+        <field name="model">tpb.bc20</field>
+        <field name="arch" type="xml">
+            <form string="Dokumen BC 2.0">
+                <header>
+                    <button name="action_generate_nomor_aju" string="Generate No Aju" type="object" class="oe_highlight" states="draft"/>
+                    <button name="action_kirim_ceisa" string="Kirim ke CEISA" type="object" class="btn-primary" states="ready"/>
+                    <button name="action_cek_status" string="Cek Status" type="object" class="btn-info" states="sent,done"/>
+                    
+                    <button name="action_create_wh_in" string="Create WH In" type="object" class="btn-warning" 
+                            attrs="{'invisible': ['|', ('state', 'not in', ['sent','done','ready']), ('picking_id', '!=', False)]}"/>
+                    
+                    <field name="state" widget="statusbar" statusbar_visible="draft,ready,sent,done"/>
+                </header>
+                <sheet>
+                    <field name="picking_id" invisible="1"/>
+
+                    <div class="oe_button_box" name="button_box">
+                         <button name="action_view_picking" type="object" class="oe_stat_button" icon="fa-truck" attrs="{'invisible': [('picking_id', '=', False)]}">
+                            <div class="o_stat_info"><span class="o_stat_text">Penerimaan</span></div>
+                        </button>
+                    </div>
+
+                    <div class="oe_title">
+                        <label for="nomor_aju" class="oe_edit_only"/>
+                        <h1><field name="nomor_aju" readonly="1"/></h1>
+                    </div>
+
+                    <group col="4" class="alert alert-success" role="alert" attrs="{'invisible': [('state', '!=', 'done')]}">
+                        <field name="nomor_bc"/>
+                        <field name="tanggal_bc"/>
+                    </group>
+
+                    <group>
+                        <group string="Data Pabean &amp; Rute">
+                            <field name="kantor_pabean_asal_id" options="{'no_create': True}" string="Kantor Pabean"/>
+                            <field name="jenis_impor_id" options="{'no_create': True}"/>
+                            <field name="cara_bayar_id" options="{'no_create': True}"/>
+                            <separator string="Pelabuhan &amp; TPS"/>
+                            <field name="pelabuhan_muat_id" options="{'no_create': True}"/>
+                            <field name="pelabuhan_transit_id" options="{'no_create': True}"/>
+                            <field name="pelabuhan_tujuan_id" options="{'no_create': True}"/>
+                            <field name="tps_id"/>
+                        </group>
+                        
+                        <group>
+                            <group string="Manifest (BC 1.1)" colspan="2">
+                                <field name="tutup_pu"/>
+                                <field name="nomor_bc11"/>
+                                <field name="tanggal_bc11"/>
+                                <label for="pos_bc11" string="Pos / Subpos"/>
+                                <div class="o_row">
+                                    <field name="pos_bc11" placeholder="Pos"/> / 
+                                    <field name="subpos_bc11" placeholder="Subpos"/>
+                                </div>
+                                <field name="tanggal_tiba"/>
+                            </group>
+                            <group string="Nilai Impor &amp; VD" colspan="2">
+                                <field name="incoterm_id" options="{'no_create': True}"/>
+                                <field name="valuta_id" options="{'no_create': True}"/>
+                                <label for="ndpbm"/>
+                                <div class="o_row">
+                                    <field name="ndpbm"/>
+                                    <button name="action_update_kurs" type="object" string=" Tarik CEISA" icon="fa-cloud-download" class="btn-info btn-sm ml-2" attrs="{'invisible': [('state', 'in', ['sent', 'done'])]}"/>
+                                </div>
+                                <separator/>
+                                <field name="fob"/>
+                                <field name="freight"/>
+                                <label for="asuransi" string="Asuransi"/>
+                                <div class="o_row">
+                                    <field name="asuransi"/>
+                                    <field name="kode_asuransi"/>
+                                </div>
+                                <field name="cif" class="oe_inline fw-bold" decoration-bf="1"/>
+                                <separator/>
+                                <field name="flag_vd" widget="radio" options="{'horizontal': true}"/>
+                                <field name="vd" attrs="{'invisible': [('flag_vd', '!=', 'Y')]}"/>
+                                <field name="biaya_tambahan"/>
+                                <field name="biaya_pengurang"/>
+                                <separator/>
+                                <field name="bruto"/>
+                                <field name="netto"/>
+                            </group>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Entitas">
+                            <group>
+                                <group string="1. Importir" style="border:1px solid #e0e0e0; padding:10px; border-radius:5px;">
+                                    <field name="importir_partner_id" options="{'no_create': True}"/>
+                                    <field name="importir_jenis_identitas_id" options="{'no_create': True}"/>
+                                    <field name="importir_nomor_identitas"/>
+                                    <field name="importir_nitku"/>
+                                    <field name="importir_nama"/>
+                                    <field name="importir_alamat" widget="text"/>
+                                    <separator string="Izin &amp; Status"/>
+                                    <field name="importir_jenis_api"/>
+                                    <field name="importir_nomor_api_nib"/>
+                                    <field name="importir_status"/>
+                                </group>
+                                
+                                <group string="2. Pemilik Barang" style="border:1px solid #e0e0e0; padding:10px; border-radius:5px;">
+                                    <field name="pemilik_partner_id" options="{'no_create': True}"/>
+                                    <field name="pemilik_jenis_identitas_id" options="{'no_create': True}"/>
+                                    <field name="pemilik_nomor_identitas"/>
+                                    <field name="pemilik_nitku"/>
+                                    <field name="pemilik_nama"/>
+                                    <field name="pemilik_alamat" widget="text"/>
+                                    <field name="pemilik_afiliasi_id" options="{'no_create': True}"/>
+                                </group>
+                            </group>
+
+                            <group>
+                                <group string="3. NPWP Pemusatan (Opsional)" style="border:1px solid #e0e0e0; padding:10px; border-radius:5px;">
+                                    <field name="pemusatan_partner_id" options="{'no_create': True}"/>
+                                    <field name="pemusatan_nomor_identitas"/>
+                                    <field name="pemusatan_nitku"/>
+                                    <field name="pemusatan_nama"/>
+                                    <field name="pemusatan_alamat" widget="text"/>
+                                </group>
+
+                                <group string="4. Pengirim (Supplier LN)" style="border:1px solid #e0e0e0; padding:10px; border-radius:5px;">
+                                    <field name="pengirim_partner_id" options="{'no_create': True}"/>
+                                    <field name="pengirim_nama"/>
+                                    <field name="pengirim_alamat" widget="text"/>
+                                    <field name="pengirim_negara_id" options="{'no_create': True}"/>
+                                </group>
+                            </group>
+
+                            <group>
+                                <group string="5. Penjual (Supplier LN)" style="border:1px solid #e0e0e0; padding:10px; border-radius:5px;">
+                                    <field name="is_penjual_sama_dengan_pengirim" widget="boolean_toggle"/>
+                                    <hr colspan="2" style="border-top: 1px solid #ccc;"/>
+                                    
+                                    <field name="penjual_partner_id" options="{'no_create': True}" 
+                                           attrs="{'readonly': [('is_penjual_sama_dengan_pengirim', '=', True)]}" force_save="1"/>
+                                    <field name="penjual_nama" 
+                                           attrs="{'readonly': [('is_penjual_sama_dengan_pengirim', '=', True)]}" force_save="1"/>
+                                    <field name="penjual_alamat" widget="text" 
+                                           attrs="{'readonly': [('is_penjual_sama_dengan_pengirim', '=', True)]}" force_save="1"/>
+                                    <field name="penjual_negara_id" options="{'no_create': True}" 
+                                           attrs="{'readonly': [('is_penjual_sama_dengan_pengirim', '=', True)]}" force_save="1"/>
+                                </group>
+                            </group>
+                        </page>
+
+                        <page string="Barang">
+                            <field name="barang_ids" context="{'form_view_ref': 'id_tpb_bc20.view_tpb_bc20_barang_form'}">
+                                <tree>
+                                    <field name="seri_barang"/>
+                                    <field name="product_id"/>
+                                    <field name="uraian"/>
+                                    <field name="jumlah_satuan"/>
+                                    <field name="satuan_id"/>
+                                    <field name="nilai_cif" sum="Total CIF"/>
+                                </tree>
+                            </field>
+                        </page>
+
+                        <page string="Dokumen">
+                            <field name="dokumen_ids">
+                                <tree editable="bottom">
+                                    <field name="kode_dokumen_id" options="{'no_create': True}"/>
+                                    <field name="nomor_dokumen"/>
+                                    <field name="tanggal_dokumen"/>
+                                    <field name="file_upload"/>
+                                    <field name="file_name" invisible="1"/>
+                                </tree>
+                            </field>
+                        </page>
+
+                        <page string="Logistik">
+                            <group>
+                                <field name="kemasan_ids">
+                                    <tree editable="bottom">
+                                        <field name="jenis_kemasan_id" options="{'no_create': True}"/>
+                                        <field name="jumlah"/>
+                                        <field name="merek"/>
+                                    </tree>
+                                </field>
+                                <field name="kontainer_ids">
+                                    <tree editable="bottom">
+                                        <field name="nomor"/>
+                                        <field name="ukuran_id" options="{'no_create': True}"/>
+                                        <field name="jenis_kontainer_id" options="{'no_create': True}"/>
+                                        <field name="tipe_kontainer_id" options="{'no_create': True}"/>
+                                    </tree>
+                                </field>
+                                <field name="pengangkut_ids">
+                                    <tree editable="bottom">
+                                        <field name="nama_sarana"/>
+                                        <field name="nomor_polisi"/>
+                                        <field name="cara_angkut_id" options="{'no_create': True}"/>
+                                        <field name="bendera_id" options="{'no_create': True}"/>
+                                    </tree>
+                                </field>
+                            </group>
+                        </page>
+
+                        <page string="Pernyataan">
+                            <group>
+                                <field name="kota_ttd"/>
+                                <field name="tanggal_ttd"/>
+                                <field name="nama_ttd"/>
+                                <field name="jabatan_ttd"/>
+                            </group>
+                        </page>
+                        <page string="Riwayat Status CEISA">
+                            <field name="api_log_ids" readonly="1">
+                                <tree decoration-muted="status == 'error'">
+                                    <field name="request_data" string="Waktu Status"/>
+                                    
+                                    <field name="name" string="Keterangan / Posisi"/>
+                                    
+                                    <field name="status" widget="badge" decoration-success="status == 'success'" decoration-danger="status == 'error'" optional="hide"/>
+                                    <field name="create_date" string="Waktu Tarik (Odoo)" optional="show"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_tpb_bc20" model="ir.actions.act_window">
+        <field name="name">Dokumen BC 2.0</field>
+        <field name="res_model">tpb.bc20</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <!-- <menuitem id="menu_tpb_bc20_action" name="BC 2.0 (PIB Umum)" parent="id_tpb_base.tpb_menu_root" action="action_tpb_bc20" sequence="20"/> -->
+
+</odoo>

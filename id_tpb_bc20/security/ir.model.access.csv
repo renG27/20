@@ -1,0 +1,8 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_tpb_bc20,tpb.bc20,model_tpb_bc20,base.group_user,1,1,1,1
+access_tpb_bc20_entitas,tpb.bc20.entitas,model_tpb_bc20_entitas,base.group_user,1,1,1,1
+access_tpb_bc20_barang,tpb.bc20.barang,model_tpb_bc20_barang,base.group_user,1,1,1,1
+access_tpb_bc20_dokumen,tpb.bc20.dokumen,model_tpb_bc20_dokumen,base.group_user,1,1,1,1
+access_tpb_bc20_kemasan,tpb.bc20.kemasan,model_tpb_bc20_kemasan,base.group_user,1,1,1,1
+access_tpb_bc20_kontainer,tpb.bc20.kontainer,model_tpb_bc20_kontainer,base.group_user,1,1,1,1
+access_tpb_bc20_pengangkut,tpb.bc20.pengangkut,model_tpb_bc20_pengangkut,base.group_user,1,1,1,1

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_tpb_bc20_barang_form" model="ir.ui.view">
+        <field name="name">tpb.bc20.barang.form</field>
+        <field name="model">tpb.bc20.barang</field>
+        <field name="arch" type="xml">
+            <form string="Detail Barang Impor (PIB)">
+                <sheet>
+                    <div class="oe_title">
+                        <label for="uraian" class="oe_edit_only"/>
+                        <h1><field name="uraian" placeholder="Uraian Barang..."/></h1>
+                    </div>
+                    <group>
+                        <group string="Identifikasi">
+                            <field name="seri_barang"/>
+                            <field name="product_id" options="{'no_create': True, 'no_open': True}"/>
+                            <field name="hs_code"/>
+                            <field name="kode_barang"/>
+                            <field name="kategori_barang_id" options="{'no_create': True}"/>
+                            <field name="negara_asal_id" options="{'no_create': True}"/>
+                            <field name="merk"/>
+                            <field name="tipe"/>
+                            <field name="ukuran"/>
+                            <field name="spesifikasi_lain"/>
+                        </group>
+                        <group string="Kuantitas &amp; Nilai">
+                            <label for="jumlah_satuan"/>
+                            <div class="o_row">
+                                <field name="jumlah_satuan"/>
+                                <field name="satuan_id" options="{'no_open': True, 'no_create': True}"/>
+                            </div>
+                            <field name="harga_penyerahan" string="FOB Barang"/>
+                            <field name="nilai_cif" string="CIF Barang"/>
+                            <field name="netto"/>
+                            <field name="volume"/>
+                        </group>
+                    </group>
+                    </sheet>
+            </form>
+        </field>
+    </record>
+
+</odoo>
